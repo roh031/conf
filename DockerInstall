@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -e
+
+USUARIO_REAL="${SUDO_USER:-$USER}"
+TEMP_SCRIPT="/tmp/get-docker.sh"
+
+echo "🐳 Instalando o Docker nesta máquina..."
+sleep 1
+
+# Baixa o script oficial
+curl -fsSL https://get.docker.com -o "$TEMP_SCRIPT"
+
+# Verifica se o arquivo baixado é válido (se não veio uma página HTML de erro/proxy)
+if ! head -n 1 "$TEMP_SCRIPT" | grep -q "^#!/bin/sh"; then
+    echo "❌ Erro: O conteúdo baixado de get.docker.com não é um script válido."
+    echo "Veja as primeiras linhas do que foi baixado:"
+    head -n 5 "$TEMP_SCRIPT"
+    rm -f "$TEMP_SCRIPT"
+    exit 1
+fi
+
+# Executa sem sudo (o próprio script pede senha internamente)
+sh "$TEMP_SCRIPT"
+rm -f "$TEMP_SCRIPT"
+
+echo "👤 Adicionando o usuário '$USUARIO_REAL' ao grupo 'docker'..."
+sudo usermod -aG docker "$USUARIO_REAL"
+
+# Pergunta 1: Ativar serviços
+read -p "⚙️ Deseja ativar e iniciar os serviços 'docker' e 'fstrim.timer' agora? [S/n]: " ativar_servicos
+ativar_servicos=${ativar_servicos:-S}
+
+if [[ "$ativar_servicos" =~ ^[Ss]$ ]]; then
+    echo "🚀 Ativando serviços..."
+    sudo systemctl enable --now docker fstrim.timer
+    echo "✅ Serviços ativados com sucesso!"
+else
+    echo "⏭️ Pulo na ativação dos serviços."
+fi
+
+echo ""
+echo "🎉 Instalação concluída!"
+
+# Pergunta 2: Reiniciar o sistema
+read -p "🔄 É recomendado reiniciar para aplicar as permissões do grupo 'docker'. Reiniciar agora? [s/N]: " reiniciar
+reiniciar=${reiniciar:-N}
+
+if [[ "$reiniciar" =~ ^[Ss]$ ]]; then
+    echo "🔌 Reiniciando o sistema em 3 segundos..."
+    sleep 3
+    sudo systemctl reboot
+else
+    echo "⚠️ Lembre-se de fazer logout/login (ou rodar 'newgrp docker') antes de usar o Docker sem sudo."
+fi

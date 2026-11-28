@@ -12,41 +12,42 @@ while true; do
     echo "5) Remover lixo (autoremove)"
     echo "6) Configurar swap (swappiness=10)"
     echo "7) Executar tudo (1 a 5)"
+    echo "8) Reiniciar o sistema"
     echo "0) Sair"
     echo "======================================"
 
-    read -p "Escolha uma opção: " opcao
+    read -r -p "Escolha uma opção: " opcao
 
     case $opcao in
         1)
             echo "Atualizando repositórios..."
             sudo apt update
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         2)
             echo "Atualizando o sistema..."
             sudo apt dist-upgrade -y
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         3)
             echo "Atualizando pacotes Flatpak..."
             flatpak update -y
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         4)
             echo "Limpando cache de pacotes..."
             sudo apt clean && sudo apt autoclean
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         5)
             echo "Removendo pacotes desnecessários..."
             sudo apt autoremove -y
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         6)
             echo "Configurando swappiness para 10..."
             sudo sysctl vm.swappiness=10
-            read -p "Concluído! Pressione [Enter] para voltar..."
+            read -r -p "Concluído! Pressione [Enter] para voltar..."
             ;;
         7)
             echo "Executando rotina completa de atualização e limpeza..."
@@ -54,7 +55,24 @@ while true; do
             flatpak update -y
             sudo apt clean && sudo apt autoclean
             sudo apt autoremove -y
-            read -p "Rotina completa concluída! Pressione [Enter] para voltar..."
+            read -r -p "Rotina concluída! Pressione [Enter] para voltar..."
+            ;;
+        8)
+            echo "======================================"
+            echo "       REINICIAR O SISTEMA"
+            echo "======================================"
+            read -r -p "Deseja realmente reiniciar? (s/N): " confirmar
+
+            case "$confirmar" in
+                [sS]|[sS][iI][mM])
+                    echo "Reiniciando o sistema..."
+                    sudo systemctl reboot
+                    ;;
+                *)
+                    echo "Reinicialização cancelada."
+                    sleep 2
+                    ;;
+            esac
             ;;
         0)
             echo "Saindo..."
